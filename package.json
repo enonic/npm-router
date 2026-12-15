@@ -1,0 +1,38 @@
+{
+  "name": "@enonic/router",
+  "version": "0.1.0",
+  "description": "Typed request routing for Enonic XP on Nashorn and GraalJS",
+  "author": "Enonic",
+  "license": "Apache-2.0",
+  "keywords": ["enonic", "enonic-xp", "router", "typescript"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/enonic/npm-router.git"
+  },
+  "homepage": "https://github.com/enonic/npm-router#readme",
+  "bugs": {
+    "url": "https://github.com/enonic/npm-router/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "main": "./index.cjs",
+  "types": "./dist/index.d.ts",
+  "files": ["dist/index.js", "dist/index.d.ts", "dist/pattern.js", "index.cjs"],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && tsc -p test && node --test test/*.test.mjs",
+    "test:engines": "npm run build && sh test/engines.sh",
+    "test:pack": "sh test/pack.sh",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "@enonic-types/core": "^8.0.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

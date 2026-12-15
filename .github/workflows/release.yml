@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: release
+
+jobs:
+  publish:
+    if: github.repository == 'enonic/npm-router'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Verify release tag and select npm channel
+        run: |
+          git merge-base --is-ancestor HEAD origin/master
+          version=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Expected v$version, received $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          if [[ "$version" == *-* ]]; then
+            echo 'NPM_TAG=beta' >> "$GITHUB_ENV"
+          else
+            echo 'NPM_TAG=latest' >> "$GITHUB_ENV"
+          fi
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:pack
+      - name: Publish the tested tarball with npm trusted publishing
+        run: npm publish ./enonic-router-*.tgz --access public --tag "$NPM_TAG"
