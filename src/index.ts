@@ -82,7 +82,13 @@ export default function newRouter(): Router {
                 }
             }
         }
-        return { status: 404 };
+        const allow: string[] = [];
+        for (const entry of routes) {
+            if (allow.indexOf(entry.method) < 0 && entry.match(path)) allow.push(entry.method);
+        }
+        if (!allow.length) return { status: 404 };
+        if (allow.indexOf('GET') >= 0 && allow.indexOf('HEAD') < 0) allow.push('HEAD');
+        return { status: 405, headers: { Allow: allow.join(', ') } };
     }
 
     function dispatch(req: Request, index: number, filterCount: number): Response {

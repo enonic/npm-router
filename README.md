@@ -96,7 +96,9 @@ regular expressions.
   stay URL-encoded. The handler receives the original matched request with a
   fresh `pathParams` object.
 - If no route handles HEAD, dispatch retries GET with the original HEAD
-  request. Unmatched paths and methods return `{ status: 404 }`.
+  request. An unmatched path returns `{ status: 404 }`. A path that only
+  matches routes for other methods returns 405 with an `Allow` header.
+  lib-router 4.0.1 returns 404 in both cases.
 
 | Pattern | Matches |
 | --- | --- |

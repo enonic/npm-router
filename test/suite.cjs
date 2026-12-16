@@ -28,7 +28,9 @@ module.exports = function run(newRouter) {
     check(router.dispatch(request('GET', '/both')).status, 204, 'optional slash omitted');
     check(router.dispatch(request('GET', '/both/')).status, 204, 'optional slash included');
     check(router.dispatch(request('GET', '/Match')).status, 404, 'case sensitive path');
-    check(router.dispatch(request('POST', '/match')).status, 404, 'wrong method');
+    check(router.dispatch(request('POST', '/match')).status, 405, 'wrong method');
+    check(router.dispatch(request('POST', '/match')).headers.Allow, 'GET, HEAD', 'allowed methods');
+    check(router.dispatch(request('POST', '/nothing')).status, 404, 'unknown path for any method');
     check(router.dispatch(request('GET', '/a/test2')).body.path, '/test2', 'embedded alternation');
     check(router.dispatch(request('GET', '/match/everything/a/b/')).body.path, 'a/b/', 'tail');
     check(router.dispatch(request('GET', '/match/everything/')).status, 404, 'nonempty tail');
